@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Coin Toss</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .container {
+      background: rgba(255,255,255,0.25);
+      box-shadow: 0 8px 32px 0 rgba(31,38,135,0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 2.5rem 2rem 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 350px;
+      width: 100%;
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 2rem;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .coin {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: var(--coin-gradient, linear-gradient(135deg, #f8ffae 0%, #43c6ac 100%));
+      box-shadow: 0 0 32px 8px var(--coin-glow, #43c6ac55), 0 1.5px 8px rgba(0,0,0,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.7rem;
+      font-weight: bold;
+      color: #222;
+      margin-bottom: 2rem;
+      position: relative;
+      transition: box-shadow 0.3s, background 0.3s;
+      will-change: transform;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.35);
+      text-shadow: 0 2px 8px rgba(67,198,172,0.10);
+    }
+    .coin.flipping {
+      animation: coin-flip-5x 2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    @keyframes coin-flip-5x {
+      0% { transform: rotateY(0deg) scale(1); }
+      10% { transform: rotateY(360deg) scale(1.1); }
+      20% { transform: rotateY(720deg) scale(1.05); }
+      30% { transform: rotateY(1080deg) scale(1.1); }
+      40% { transform: rotateY(1440deg) scale(1.05); }
+      50% { transform: rotateY(1800deg) scale(1.1); }
+      60% { transform: rotateY(2160deg) scale(1.05); }
+      70% { transform: rotateY(2520deg) scale(1.1); }
+      80% { transform: rotateY(2880deg) scale(1.05); }
+      90% { transform: rotateY(3240deg) scale(1.1); }
+      100% { transform: rotateY(1800deg) scale(1); }
+    }
+    .color-picker-label {
+      font-size: 1rem;
+      color: #444;
+      margin-bottom: 0.3rem;
+      margin-top: 0.5rem;
+      text-align: center;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .color-picker {
+      margin-bottom: 1.2rem;
+      width: 60px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      box-shadow: 0 2px 8px rgba(67,198,172,0.10);
+      outline: none;
+      cursor: pointer;
+      background: #fff;
+      transition: box-shadow 0.2s;
+    }
+    .color-picker:focus {
+      box-shadow: 0 4px 16px rgba(67,198,172,0.18);
+    }
+    button {
+      padding: 1rem 2.5rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #43c6ac 0%, #f8ffae 100%);
+      color: #222;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 2px 12px rgba(67,198,172,0.10);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      background: linear-gradient(90deg, #f8ffae 0%, #43c6ac 100%);
+      box-shadow: 0 4px 16px rgba(67,198,172,0.18);
+    }
+    @media (max-width: 500px) {
+      .container {
+        padding: 1.2rem 0.5rem;
+        max-width: 98vw;
+      }
+      .coin {
+        width: 90px;
+        height: 90px;
+        font-size: 1.5rem;
+      }
+      .title {
+        font-size: 1.3rem;
+      }
+      button {
+        font-size: 1rem;
+        padding: 0.7rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Online Coin Toss</div>
+    <div id="coin" class="coin">?</div>
+    <label class="color-picker-label" for="coinColor">Change Coin Color:</label>
+    <input type="color" id="coinColor" class="color-picker" value="#43c6ac">
+    <button id="tossBtn">Toss Coin</button>
+  </div>
+  <script>
+    const coin = document.getElementById('coin');
+    const tossBtn = document.getElementById('tossBtn');
+    const coinColor = document.getElementById('coinColor');
+
+    // Gradients for beautiful coin colors
+    function getGradient(hex) {
+      // Use the picked color as the main color, blend with gold and white
+      return `linear-gradient(135deg, #f8ffae 0%, ${hex} 60%, #fff 100%)`;
+    }
+    function getGlow(hex) {
+      return hex + '55';
+    }
+
+    coinColor.addEventListener('input', (e) => {
+      const color = e.target.value;
+      coin.style.setProperty('--coin-gradient', getGradient(color));
+      coin.style.setProperty('--coin-glow', getGlow(color));
+    });
+
+    function secureRandomToss() {
+      const array = new Uint8Array(1);
+      window.crypto.getRandomValues(array);
+      return array[0] < 128 ? 'Heads' : 'Tails';
+    }
+
+    function animateCoin(result) {
+      coin.classList.add('flipping');
+      setTimeout(() => {
+        coin.textContent = result;
+        coin.classList.remove('flipping');
+      }, 2000);
+    }
+
+    tossBtn.addEventListener('click', () => {
+      const result = secureRandomToss();
+      animateCoin(result);
+    });
+
+    // Initial state
+    coin.textContent = '?';
+    // Set initial color
+    coin.style.setProperty('--coin-gradient', getGradient(coinColor.value));
+    coin.style.setProperty('--coin-glow', getGlow(coinColor.value));
+  </script>
+</body>
+</html>
